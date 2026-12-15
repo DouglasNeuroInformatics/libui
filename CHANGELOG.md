@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.20.1](https://github.com/DouglasNeuroInformatics/libui/compare/v6.20.0...v6.20.1) (2026-12-15)
+
+### Performance Improvements
+
+* **ComboBox:** import the combobox from its Base UI subpath ([7333033](https://github.com/DouglasNeuroInformatics/libui/commit/7333033fc233654c2ad1d092d97a57248fa46213))
+
 ## [6.20.0](https://github.com/DouglasNeuroInformatics/libui/compare/v6.19.2...v6.20.0) (2026-11-10)
 
 ### Features
