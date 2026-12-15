@@ -1,4 +1,4 @@
-import { Combobox as ComboboxPrimitive } from '@base-ui/react';
+import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { XIcon } from 'lucide-react';
 
 import { cn } from '#utils';
