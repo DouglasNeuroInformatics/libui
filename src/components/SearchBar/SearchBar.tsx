@@ -44,7 +44,7 @@ export const SearchBar = ({
 }: SearchBarProps) => {
   const { t } = useTranslation('libui');
   return (
-    <form className={cn('relative', className)} {...props}>
+    <form className={cn('relative', className)} onSubmit={(event) => event.preventDefault()} {...props}>
       <SearchIcon className="text-muted-foreground absolute top-2.5 left-2 h-4 w-4" />
       <Input
         className="pl-8"
