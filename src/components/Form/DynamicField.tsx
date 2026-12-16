@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import * as React from 'react';
 
 import type { DynamicFormField, FormDataType, PartialFormDataType } from '@douglasneuroinformatics/libui-form-types';
 import { pick } from 'lodash-es';
+import { useShallow } from 'zustand/react/shallow';
 
 import { StaticField } from './StaticField.tsx';
 
@@ -27,10 +28,12 @@ export const DynamicField = <TData extends FormDataType>({
   values,
   ...props
 }: DynamicFieldProps<TData>) => {
-  const [dependentValues, setDependentValues] = useState(pick(values, field.deps));
+  // Select the current deps during render so a changed field never sees the previous field's values.
+  const selectDependencies = useShallow((data: typeof values) => pick(data, field.deps));
+  const dependentValues = selectDependencies(values);
 
   const staticField = useMemo(() => {
-    return field.render.call(undefined, values);
+    return field.render.call(undefined, dependentValues as PartialFormDataType<TData>);
   }, [dependentValues, field.render]);
 
   useEffect(() => {
@@ -38,15 +41,6 @@ export const DynamicField = <TData extends FormDataType>({
       setValues((prevValues) => ({ ...prevValues, [name]: undefined }));
     }
   }, [staticField]);
-
-  useEffect(() => {
-    for (const key of field.deps) {
-      if (dependentValues[key] !== values[key]) {
-        setDependentValues(pick(values, field.deps));
-        break;
-      }
-    }
-  }, [field.deps, values]);
 
   if (!staticField) {
     return null;

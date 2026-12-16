@@ -116,6 +116,75 @@ describe('Form', () => {
     });
   });
 
+  describe('dynamic field deps', () => {
+    it('preserves the field value when switching between two active dependencies', () => {
+      const form = (key: 'a' | 'b') => (
+        <Form
+          content={{
+            a: { kind: 'boolean', label: 'Field A', variant: 'checkbox' },
+            b: { kind: 'boolean', label: 'Field B', variant: 'checkbox' },
+            c: {
+              deps: [key],
+              kind: 'dynamic',
+              render: (data) => (data[key] ? { kind: 'string', label: 'Field C', variant: 'input' } : null)
+            }
+          }}
+          initialValues={{ a: true, b: true, c: 'draft' }}
+          validationSchema={z.object({ a: z.boolean(), b: z.boolean(), c: z.string().optional() })}
+          onSubmit={onSubmit}
+        />
+      );
+      const { rerender } = render(form('a'));
+      rerender(form('b'));
+      expect(screen.getByLabelText('Field C')).toHaveValue('draft');
+    });
+
+    it('stops passing removed dependencies even when the remaining values are unchanged', () => {
+      const renderField = vi.fn((_data: { a?: boolean; b?: string }) => null);
+      const form = (deps: ('a' | 'b')[]) => (
+        <Form
+          content={{
+            a: { kind: 'boolean', label: 'Field A', variant: 'checkbox' },
+            b: { kind: 'string', label: 'Field B', variant: 'input' },
+            c: { deps, kind: 'dynamic', render: renderField }
+          }}
+          initialValues={{ a: true, b: 'text' }}
+          validationSchema={z.object({ a: z.boolean(), b: z.string(), c: z.string().optional() })}
+          onSubmit={onSubmit}
+        />
+      );
+      const { rerender } = render(form(['a', 'b']));
+      expect(renderField.mock.lastCall?.[0]).toStrictEqual({ a: true, b: 'text' });
+      rerender(form(['a']));
+      expect(renderField.mock.lastCall?.[0]).toStrictEqual({ a: true });
+    });
+
+    it('should pass only the values named in deps to the render function', async () => {
+      const renderField = vi.fn((data: { a?: boolean; b?: string; c?: string }) => {
+        return data.a ? ({ kind: 'string', label: 'Field C', variant: 'input' } as const) : null;
+      });
+      render(
+        <Form
+          content={{
+            a: { kind: 'boolean', label: 'Field A', variant: 'checkbox' },
+            b: { kind: 'string', label: 'Field B', variant: 'input' },
+            c: { deps: ['a'], kind: 'dynamic', render: renderField }
+          }}
+          data-testid={testid}
+          validationSchema={z.object({ a: z.boolean().optional(), b: z.string().optional(), c: z.string().optional() })}
+          onSubmit={onSubmit}
+        />
+      );
+      await userEvent.type(screen.getByLabelText('Field B'), 'abc');
+      fireEvent.click(screen.getByLabelText('Field A'));
+      await waitFor(() => expect(screen.getByLabelText('Field C')).toBeInTheDocument());
+      expect(renderField.mock.lastCall?.[0]).toStrictEqual({ a: true });
+      for (const [data] of renderField.mock.calls) {
+        expect(data).not.toHaveProperty('b');
+      }
+    });
+  });
+
   describe('inline block', () => {
     afterEach(() => {
       vi.clearAllMocks();
