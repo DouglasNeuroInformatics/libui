@@ -116,6 +116,33 @@ describe('Form', () => {
     });
   });
 
+  describe('dynamic field deps', () => {
+    it('should pass only the values named in deps to the render function', async () => {
+      const renderField = vi.fn((data: { a?: boolean; b?: string; c?: string }) => {
+        return data.a ? ({ kind: 'string', label: 'Field C', variant: 'input' } as const) : null;
+      });
+      render(
+        <Form
+          content={{
+            a: { kind: 'boolean', label: 'Field A', variant: 'checkbox' },
+            b: { kind: 'string', label: 'Field B', variant: 'input' },
+            c: { deps: ['a'], kind: 'dynamic', render: renderField }
+          }}
+          data-testid={testid}
+          validationSchema={z.object({ a: z.boolean().optional(), b: z.string().optional(), c: z.string().optional() })}
+          onSubmit={onSubmit}
+        />
+      );
+      await userEvent.type(screen.getByLabelText('Field B'), 'abc');
+      fireEvent.click(screen.getByLabelText('Field A'));
+      await waitFor(() => expect(screen.getByLabelText('Field C')).toBeInTheDocument());
+      expect(renderField.mock.lastCall?.[0]).toStrictEqual({ a: true });
+      for (const [data] of renderField.mock.calls) {
+        expect(data).not.toHaveProperty('b');
+      }
+    });
+  });
+
   describe('inline block', () => {
     afterEach(() => {
       vi.clearAllMocks();
@@ -258,8 +285,6 @@ describe('Form', () => {
       return screen.getByLabelText<HTMLInputElement>('Name');
     };
 
-    // The button is identified by its aria-label, so the query does not depend on the resolved
-    // translation for the visible text.
     const getResetButton = () => screen.getByRole('button', { name: 'Reset' });
 
     afterEach(() => {
@@ -400,29 +425,34 @@ describe('Form', () => {
     });
   });
 
-  describe('dynamic field deps', () => {
-    it('should pass only the values named in deps to the render function', async () => {
-      const renderField = vi.fn((data: { a?: boolean; b?: string; c?: string }) => {
-        return data.a ? ({ kind: 'string', label: 'Field C', variant: 'input' } as const) : null;
-      });
+  describe('button accessible names', () => {
+    const renderForm = (props?: { resetBtn?: boolean; submitBtnLabel?: string }) => {
       render(
         <Form
-          content={{
-            a: { kind: 'boolean', label: 'Field A', variant: 'checkbox' },
-            b: { kind: 'string', label: 'Field B', variant: 'input' },
-            c: { deps: ['a'], kind: 'dynamic', render: renderField }
-          }}
+          content={{ name: { kind: 'string', label: 'Name', variant: 'input' } }}
           data-testid={testid}
-          validationSchema={z.object({ a: z.boolean().optional(), b: z.string().optional(), c: z.string().optional() })}
+          validationSchema={z.object({ name: z.string() })}
           onSubmit={onSubmit}
+          {...props}
         />
       );
-      await userEvent.type(screen.getByLabelText('Field B'), 'abc');
-      fireEvent.click(screen.getByLabelText('Field A'));
-      await waitFor(() => expect(screen.getByLabelText('Field C')).toBeInTheDocument());
-      expect(renderField.mock.lastCall?.[0]).toStrictEqual({ a: true });
-      for (const [data] of renderField.mock.calls) {
-        expect(data).not.toHaveProperty('b');
+    };
+
+    it('should name the submit button after its default visible label', () => {
+      renderForm();
+      expect(screen.getByRole('button', { name: 'Submit' })).toHaveAttribute('type', 'submit');
+    });
+
+    it('should name the submit button after a custom submitBtnLabel', () => {
+      renderForm({ submitBtnLabel: 'Save' });
+      expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('type', 'submit');
+      expect(screen.queryByRole('button', { name: 'Submit' })).not.toBeInTheDocument();
+    });
+
+    it('should not override the visible text of either button with an aria-label', () => {
+      renderForm({ resetBtn: true });
+      for (const button of screen.getAllByRole('button')) {
+        expect(button).not.toHaveAttribute('aria-label');
       }
     });
   });

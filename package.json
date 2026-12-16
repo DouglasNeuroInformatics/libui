@@ -1,7 +1,7 @@
 {
   "name": "@douglasneuroinformatics/libui",
   "type": "module",
-  "version": "6.20.0",
+  "version": "6.20.2",
   "packageManager": "pnpm@11.9.0",
   "description": "Generic UI components for DNP projects, built using React and Tailwind CSS",
   "author": "Joshua Unrau",
@@ -84,6 +84,7 @@
     "format": "prettier --write src",
     "format:translations": "find src/i18n/translations -name '*.json' -exec pnpm exec sort-json {} \\;",
     "lint": "tsc && eslint --fix src",
+    "lint:dist": "node scripts/check-dist-types.js",
     "prepare": "husky",
     "storybook": "storybook dev --no-open -p 6006",
     "storybook:build": "storybook build",
