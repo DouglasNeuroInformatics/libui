@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.21.2](https://github.com/DouglasNeuroInformatics/libui/compare/v6.21.1...v6.21.2) (2026-12-16)
+
+### Bug Fixes
+
+* **Form:** infer dynamic render values from each field's deps ([14227e9](https://github.com/DouglasNeuroInformatics/libui/commit/14227e9fba68872deca5afc3af626ce85fe895ad))
+
 ## [6.21.1](https://github.com/DouglasNeuroInformatics/libui/compare/v6.21.0...v6.21.1) (2026-12-16)
 
 ### Bug Fixes
