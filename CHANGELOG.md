@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.20.2](https://github.com/DouglasNeuroInformatics/libui/compare/v6.20.1...v6.20.2) (2026-12-16)
+
+### Bug Fixes
+
+* **DataTable:** encode column IDs in the CSS variable names for column sizes ([9d1c35c](https://github.com/DouglasNeuroInformatics/libui/commit/9d1c35c31fa90f98c4f6ff2956140d14c9622100)), closes [#80](https://github.com/DouglasNeuroInformatics/libui/issues/80)
+* **Form:** use the visible label as the accessible name of the submit and reset buttons ([50bc7c4](https://github.com/DouglasNeuroInformatics/libui/commit/50bc7c415933f25c751654f0ef3e6b96f131c9c7)), closes [#108](https://github.com/DouglasNeuroInformatics/libui/issues/108)
+
 ## [6.20.1](https://github.com/DouglasNeuroInformatics/libui/compare/v6.20.0...v6.20.1) (2026-12-15)
 
 ### Performance Improvements
