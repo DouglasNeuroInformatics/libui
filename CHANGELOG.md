@@ -1,5 +1,15 @@
 # Changelog
 
+## [6.21.0](https://github.com/DouglasNeuroInformatics/libui/compare/v6.20.2...v6.21.0) (2026-12-16)
+
+### Features
+
+* **Form:** pass only the values named in deps to the render function of a dynamic field ([07e109c](https://github.com/DouglasNeuroInformatics/libui/commit/07e109cd7ffb52218257977a51424396f0eb4845)), closes [#24](https://github.com/DouglasNeuroInformatics/libui/issues/24)
+
+### Bug Fixes
+
+* **Form:** select the current dependencies before rendering a dynamic field ([6c5c658](https://github.com/DouglasNeuroInformatics/libui/commit/6c5c6581729ae200c814ed7b6f10e7604fe2c9ff))
+
 ## [6.20.2](https://github.com/DouglasNeuroInformatics/libui/compare/v6.20.1...v6.20.2) (2026-12-16)
 
 ### Bug Fixes
