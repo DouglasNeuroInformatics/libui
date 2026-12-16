@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.21.1](https://github.com/DouglasNeuroInformatics/libui/compare/v6.21.0...v6.21.1) (2026-12-16)
+
+### Bug Fixes
+
+* **SearchBar:** prevent the page from reloading when the user presses enter ([f25d8e9](https://github.com/DouglasNeuroInformatics/libui/commit/f25d8e9bb004166e8b0434297a544cfd7bc94ab4))
+
 ## [6.21.0](https://github.com/DouglasNeuroInformatics/libui/compare/v6.20.2...v6.21.0) (2026-12-16)
 
 ### Features
