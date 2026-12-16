@@ -1,4 +1,4 @@
-import type { Dispatch, FormEvent, ReactNode, SetStateAction } from 'react';
+import type { Dispatch, FormEvent, ReactElement, ReactNode, SetStateAction } from 'react';
 import { Fragment, useEffect, useState } from 'react';
 
 import type { ZodErrorLike, ZodTypeLike } from '@douglasneuroinformatics/libjs';
@@ -23,6 +23,7 @@ import { ErrorMessage } from './ErrorMessage.tsx';
 import { FieldsComponent } from './FieldsComponent.tsx';
 import { getInitialValues } from './utils.ts';
 
+import type { FieldDependencies, FieldsWithDependencies, GroupsWithDependencies } from './fields.ts';
 import type { FormErrors } from './types.ts';
 
 type FormSubmitResult = { errorMessage: string; success: false } | { success: true };
@@ -64,7 +65,26 @@ type FormProps<TSchema extends ZodTypeLike<FormDataType>, TData extends TSchema[
   validationSchema: ZodTypeLike<TData>;
 };
 
-const Form = <TSchema extends ZodTypeLike<FormDataType>, TData extends TSchema['_output'] = TSchema['_output']>({
+type InferredFormProps<TData extends FormDataType, TDeps, TGroups> = Omit<FormProps<ZodTypeLike<TData>>, 'content'> & {
+  content: FieldsWithDependencies<TData, TDeps> | GroupsWithDependencies<TData, TGroups>;
+};
+
+// Infer literal deps for inline content. Keep the original signature for generic wrappers
+// and explicitly typed forms where the individual tuples are no longer available.
+type FormComponent = {
+  <TData extends FormDataType, const TDeps extends FieldDependencies<TData>, const TGroups extends unknown[]>(
+    props: InferredFormProps<TData, TDeps, TGroups>
+  ): ReactElement;
+  <TSchema extends ZodTypeLike<FormDataType>, TData extends TSchema['_output'] = TSchema['_output']>(
+    props: FormProps<TSchema, TData>
+  ): ReactElement;
+};
+
+const Form: FormComponent = <
+  TData extends FormDataType,
+  TDeps extends FieldDependencies<TData>,
+  TGroups extends unknown[]
+>({
   additionalButtons,
   className,
   content,
@@ -84,7 +104,7 @@ const Form = <TSchema extends ZodTypeLike<FormDataType>, TData extends TSchema['
   suspendWhileSubmitting,
   validationSchema,
   ...props
-}: FormProps<TSchema, TData>) => {
+}: FormProps<ZodTypeLike<TData>> | InferredFormProps<TData, TDeps, TGroups>) => {
   const { resolvedLanguage, t } = useTranslation('libui');
   const [rootErrors, setRootErrors] = useState<string[]>([]);
   const [errors, setErrors] = useState<FormErrors<TData>>({});
