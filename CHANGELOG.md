@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.21.3](https://github.com/DouglasNeuroInformatics/libui/compare/v6.21.2...v6.21.3) (2026-12-28)
+
+### Bug Fixes
+
+* **DateField:** submit the date that the field shows ([6e2a372](https://github.com/DouglasNeuroInformatics/libui/commit/6e2a3728c25af17c2787656e274104d9beda3657))
+
 ## [6.21.2](https://github.com/DouglasNeuroInformatics/libui/compare/v6.21.1...v6.21.2) (2026-12-16)
 
 ### Bug Fixes
