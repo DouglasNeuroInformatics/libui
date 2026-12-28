@@ -428,6 +428,43 @@ describe('Form', () => {
       expect(screen.queryByTestId('datetime-date-trigger')).not.toBeInTheDocument();
       expect(screen.queryByTestId('datetime-time-input')).not.toBeInTheDocument();
     });
+
+    describe('submitting with the enter key', () => {
+      const renderForm = () => {
+        render(
+          <Form
+            content={{ when: { kind: 'date', label: 'When' } }}
+            initialValues={{ when: new Date('2000-01-01') }}
+            validationSchema={z.object({ when: z.date().optional() })}
+            onSubmit={onSubmit}
+          />
+        );
+        return screen.getByTestId<HTMLInputElement>('date-input');
+      };
+
+      it('should submit the date just typed, not the one it replaces', async () => {
+        const input = renderForm();
+        await userEvent.clear(input);
+        await userEvent.type(input, '1985-07-20{Enter}');
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+        expect(onSubmit).toHaveBeenCalledWith({ when: new Date('1985-07-20') });
+      });
+
+      it('should submit no date once the text is cleared', async () => {
+        const input = renderForm();
+        await userEvent.clear(input);
+        await userEvent.type(input, '{Enter}');
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+        expect(onSubmit).toHaveBeenCalledWith({ when: undefined });
+      });
+
+      it('should discard an incomplete date instead of submitting the one it replaces', async () => {
+        const input = renderForm();
+        await userEvent.type(input, '{Backspace}{Enter}');
+        expect(input.value).toBe('');
+        expect(onSubmit).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe('set field exclusive options', () => {
