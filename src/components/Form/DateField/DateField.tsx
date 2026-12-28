@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { toBasicISOString, toLocalISOString } from '@douglasneuroinformatics/libjs';
 import type { DateFormField } from '@douglasneuroinformatics/libui-form-types';
+import { flushSync } from 'react-dom';
 import type { Simplify } from 'type-fest';
 
 import { DatePicker, Input, Label, Popover } from '#components';
@@ -27,6 +28,8 @@ export const DateField = ({ disabled, error, label, name, readOnly, setValue, va
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [inputValue, setInputValue] = useState(value ? toBasicISOString(value) : '');
 
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const isSelecting = isDatePickerOpen || isInputFocused;
 
   const setDate = (date: Date | undefined) => {
@@ -35,32 +38,39 @@ export const DateField = ({ disabled, error, label, name, readOnly, setValue, va
     }
   };
 
-  // Set as soon as the text is complete, since pressing enter submits the form before the input loses
-  // focus. An incomplete text leaves the date alone, so fields that depend on it stay while it is edited.
-  const handleTextChange = (text: string) => {
-    setInputValue(text);
-    const date = parseDate(text);
-    if (date || !text) {
-      setDate(date);
-    }
-  };
-
-  // An initial date with a time of day is reduced to its day
+  // The date is set once it has been edited, not as it is typed: a dynamic field that depends on it would
+  // otherwise be removed, and its value with it, while the text is empty or names another date on the way.
   useEffect(() => {
-    setDate(parseDate(inputValue));
-  }, []);
-
-  useEffect(() => {
-    if (!isSelecting && !parseDate(inputValue)) {
-      handleTextChange('');
+    if (isSelecting) {
+      return;
     }
+    const date = parseDate(inputValue);
+    if (!date) {
+      setInputValue('');
+    }
+    setDate(date);
   }, [isSelecting]);
 
   useEffect(() => {
-    if (value?.getTime() !== parseDate(inputValue)?.getTime()) {
-      setInputValue(value ? toBasicISOString(value) : '');
-    }
+    setInputValue(value ? toBasicISOString(value) : '');
   }, [value]);
+
+  // A form can be submitted while the date is still being edited, by pressing enter or by a tap. This runs
+  // before React calls the submit handler of the form, which is then the one that has the new date.
+  useEffect(() => {
+    const form = inputRef.current?.form;
+    const handleSubmit = (event: SubmitEvent) => {
+      const date = parseDate(inputValue);
+      if (inputValue && !date) {
+        event.preventDefault();
+        event.stopPropagation();
+        setInputValue('');
+      }
+      flushSync(() => setDate(date));
+    };
+    form?.addEventListener('submit', handleSubmit, { capture: true });
+    return () => form?.removeEventListener('submit', handleSubmit, { capture: true });
+  });
 
   return (
     <FieldGroup name={name}>
@@ -73,25 +83,19 @@ export const DateField = ({ disabled, error, label, name, readOnly, setValue, va
             disabled={disabled || readOnly}
             name={name}
             placeholder="YYYY-MM-DD"
+            ref={inputRef}
             type="text"
             value={inputValue}
             onBlur={() => setIsInputFocused(false)}
-            onChange={(event) => handleTextChange(event.target.value)}
+            onChange={(event) => setInputValue(event.target.value)}
             onFocus={() => setIsInputFocused(true)}
-            onKeyDown={(event) => {
-              // The form would submit a date other than the text shown, so the text is discarded, as on blur
-              if (event.key === 'Enter' && inputValue && !parseDate(inputValue)) {
-                event.preventDefault();
-                handleTextChange('');
-              }
-            }}
           />
         </Popover.Trigger>
         <Popover.Content asChild align="start" autofocus={false} className="w-auto">
           <DatePicker
             onSelection={(date) => {
               // The date picker gives midnight in the local time zone, which is the day before in UTC when that is ahead of it
-              handleTextChange(toLocalISOString(date).split('T')[0]!);
+              setInputValue(toLocalISOString(date).split('T')[0]!);
               setIsDatePickerOpen(false);
             }}
           />
