@@ -348,7 +348,22 @@ describe('Form', () => {
       await userEvent.type(name, 'Winston');
       expect(name.value).toBe('Winston');
       await userEvent.click(getResetButton());
-      expect(name.value).toBe('');
+      expect(screen.getByLabelText<HTMLInputElement>('Name').value).toBe('');
+    });
+
+    // On a touch device a click can come before the field has set what was typed into it.
+    it('should clear a date that is still being typed when the reset button is clicked', async () => {
+      render(
+        <Form
+          resetBtn
+          content={{ when: { kind: 'date', label: 'When' } }}
+          validationSchema={z.object({ when: z.date().optional() })}
+          onSubmit={onSubmit}
+        />
+      );
+      await userEvent.type(screen.getByTestId('date-input'), '2000-01-01');
+      fireEvent.click(getResetButton());
+      expect(screen.getByTestId<HTMLInputElement>('date-input').value).toBe('');
     });
 
     it('should not submit the form when the reset button is clicked', async () => {
@@ -429,30 +444,45 @@ describe('Form', () => {
       expect(screen.queryByTestId('datetime-time-input')).not.toBeInTheDocument();
     });
 
-    it('should keep the value of a field that depends on the date while the date is typed again', async () => {
+    describe('with a field that depends on the date', () => {
       const isAdult = (date?: Date) => date !== undefined && date < new Date('2008-06-01');
-      render(
-        <Form
-          content={{
-            birth: { kind: 'date', label: 'Birth' },
-            job: {
-              deps: ['birth'],
-              kind: 'dynamic',
-              render: ({ birth }) => (isAdult(birth) ? { kind: 'string', label: 'Job', variant: 'input' } : null)
-            }
-          }}
-          initialValues={{ birth: new Date('2007-01-20'), job: 'Nurse' }}
-          validationSchema={z.object({ birth: z.date(), job: z.string().optional() })}
-          onSubmit={onSubmit}
-        />
-      );
-      const input = screen.getByTestId<HTMLInputElement>('date-input');
-      await userEvent.clear(input);
-      await userEvent.type(input, '2009-01-20');
-      await userEvent.clear(input);
-      await userEvent.type(input, '2006-01-20{Enter}');
-      await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
-      expect(onSubmit).toHaveBeenCalledWith({ birth: new Date('2006-01-20'), job: 'Nurse' });
+
+      const renderForm = () => {
+        render(
+          <Form
+            content={{
+              birth: { kind: 'date', label: 'Birth' },
+              job: {
+                deps: ['birth'],
+                kind: 'dynamic',
+                render: ({ birth }) => (isAdult(birth) ? { kind: 'string', label: 'Job', variant: 'input' } : null)
+              }
+            }}
+            initialValues={{ birth: new Date('2007-01-20'), job: 'Nurse' }}
+            validationSchema={z.object({ birth: z.date(), job: z.string().optional() })}
+            onSubmit={onSubmit}
+          />
+        );
+        return screen.getByTestId<HTMLInputElement>('date-input');
+      };
+
+      it('should keep its value while the date is typed again', async () => {
+        const input = renderForm();
+        await userEvent.clear(input);
+        await userEvent.type(input, '2009-01-20');
+        await userEvent.clear(input);
+        await userEvent.type(input, '2006-01-20{Enter}');
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+        expect(onSubmit).toHaveBeenCalledWith({ birth: new Date('2006-01-20'), job: 'Nurse' });
+      });
+
+      it('should not submit its value when the date set by the submission hides it', async () => {
+        const input = renderForm();
+        await userEvent.clear(input);
+        await userEvent.type(input, '2009-01-20{Enter}');
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+        expect(onSubmit).toHaveBeenCalledWith({ birth: new Date('2009-01-20'), job: undefined });
+      });
     });
 
     describe('submitting while the date is being edited', () => {
@@ -494,14 +524,15 @@ describe('Form', () => {
         expect(onSubmit).toHaveBeenCalledWith({ when: undefined });
       });
 
-      it('should discard an incomplete date instead of submitting the one it replaces', async () => {
+      it('should ask for a full date instead of submitting the one an incomplete one replaces', async () => {
         const input = renderForm();
         await userEvent.type(input, '{Backspace}{Enter}');
-        expect(input.value).toBe('');
+        expect(screen.getByText('Enter a full date as YYYY-MM-DD')).toBeInTheDocument();
+        expect(input).toHaveFocus();
         expect(onSubmit).not.toHaveBeenCalled();
-        await userEvent.type(input, '{Enter}');
+        await userEvent.type(input, '5{Enter}');
         await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
-        expect(onSubmit).toHaveBeenCalledWith({ when: undefined });
+        expect(onSubmit).toHaveBeenCalledWith({ when: new Date('2000-01-05') });
       });
     });
   });

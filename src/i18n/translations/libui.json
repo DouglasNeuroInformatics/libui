@@ -52,6 +52,11 @@
       "es": "Horas",
       "fr": "Heures"
     },
+    "incompleteDate": {
+      "en": "Enter a full date as YYYY-MM-DD",
+      "es": "Introduzca una fecha completa en el formato YYYY-MM-DD",
+      "fr": "Entrez une date complète au format YYYY-MM-DD"
+    },
     "minutes": {
       "en": "Minutes",
       "es": "Minutos",

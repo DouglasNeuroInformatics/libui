@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom';
 import type { Simplify } from 'type-fest';
 
 import { DatePicker, Input, Label, Popover } from '#components';
+import { useTranslation } from '#hooks';
 
 import { FieldGroup } from '../FieldGroup/FieldGroup.tsx';
 
@@ -23,12 +24,13 @@ const parseDate = (text: string) => {
 
 export type DateFieldProps = Simplify<BaseFieldComponentProps<Date> & Omit<DateFormField, 'kind'>>;
 
-export const DateField = ({ disabled, error, label, name, readOnly, setValue, value }: DateFieldProps) => {
+export const DateField = ({ disabled, error, label, name, readOnly, setError, setValue, value }: DateFieldProps) => {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [inputValue, setInputValue] = useState(value ? toBasicISOString(value) : '');
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const { t } = useTranslation('libui');
 
   const isSelecting = isDatePickerOpen || isInputFocused;
 
@@ -64,7 +66,9 @@ export const DateField = ({ disabled, error, label, name, readOnly, setValue, va
       if (inputValue && !date) {
         event.preventDefault();
         event.stopPropagation();
-        setInputValue('');
+        setError([t('form.incompleteDate')]);
+        inputRef.current?.focus();
+        return;
       }
       flushSync(() => setDate(date));
     };
