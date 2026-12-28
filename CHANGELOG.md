@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.21.4](https://github.com/DouglasNeuroInformatics/libui/compare/v6.21.3...v6.21.4) (2026-12-28)
+
+### Bug Fixes
+
+* **DateField:** keep the fields that depend on a date while it is typed ([6d4c96e](https://github.com/DouglasNeuroInformatics/libui/commit/6d4c96edaf4a6b97709f0d5a76802cdef9ddd8a4))
+* **Form:** say why an incomplete date is not submitted, and clear one being typed on reset ([a165ae8](https://github.com/DouglasNeuroInformatics/libui/commit/a165ae8f760e94ce8a9d03fffaa4b64433e486d8))
+
 ## [6.21.3](https://github.com/DouglasNeuroInformatics/libui/compare/v6.21.2...v6.21.3) (2026-12-28)
 
 ### Bug Fixes
