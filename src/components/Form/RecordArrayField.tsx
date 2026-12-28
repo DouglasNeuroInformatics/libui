@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef } from 'react';
 
 import type { RecordArrayFieldValue, RecordArrayFormField } from '@douglasneuroinformatics/libui-form-types';
 import { MinusCircleIcon, PlusCircleIcon } from 'lucide-react';
@@ -37,7 +37,8 @@ export const RecordArrayField = memo(function RecordArrayField({
     }
   }, []);
 
-  useEffect(() => {
+  // A layout effect for the same reason as in DynamicField, which can change the fieldset of this field.
+  useLayoutEffect(() => {
     if (fieldsetRef.current !== fieldset) {
       setArrayValue([createNewRecord()]);
       fieldsetRef.current = fieldset;
