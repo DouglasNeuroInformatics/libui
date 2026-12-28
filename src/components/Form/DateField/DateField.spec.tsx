@@ -133,18 +133,14 @@ describe('DateField', () => {
       return screen.getByRole<HTMLInputElement>('textbox');
     };
 
-    it('should set a date as soon as it is typed in full, before the input loses focus', async () => {
-      const input = renderField(new Date('2000-01-01'));
-      await userEvent.type(input, '{Backspace}2');
-      expect(input).toHaveFocus();
-      expect(setValue.mock.calls).toStrictEqual([[new Date('2000-01-02')]]);
-    });
-
-    it('should keep the date while its text is incomplete, so fields that depend on it are not removed', async () => {
-      const input = renderField(new Date('2000-01-01'));
-      await userEvent.type(input, '{Backspace}');
-      expect(input.value).toBe('2000-01-0');
+    it('should set the date once it has been edited, and none of those typed on the way', async () => {
+      const input = renderField(new Date('2009-01-20'));
+      await userEvent.clear(input);
+      await userEvent.type(input, '2008-01-20');
+      await userEvent.type(input, '{Backspace}{Backspace}15');
       expect(setValue).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByText('Date'));
+      expect(setValue.mock.calls).toStrictEqual([[new Date('2008-01-15')]]);
     });
 
     it('should remove the date along with text that is discarded when unfocused', async () => {
@@ -155,8 +151,9 @@ describe('DateField', () => {
       expect(setValue.mock.calls).toStrictEqual([[undefined]]);
     });
 
-    it('should remove the date when the text is cleared', async () => {
+    it('should remove the date once the text has been cleared', async () => {
       await userEvent.clear(renderField(new Date('2000-01-01')));
+      await userEvent.click(screen.getByText('Date'));
       expect(setValue.mock.calls).toStrictEqual([[undefined]]);
     });
 

@@ -112,6 +112,7 @@ const Form: FormComponent = <
     initialValues ? getInitialValues(initialValues) : {}
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [resetCount, setResetCount] = useState(0);
 
   const handleError = (error: ZodErrorLike) => {
     const fieldErrors: FormErrors<TData> = {};
@@ -147,6 +148,14 @@ const Form: FormComponent = <
     setErrors({});
     if (!preventResetValuesOnReset) {
       setValues({});
+    }
+  };
+
+  const handleResetClick = () => {
+    reset();
+    if (!preventResetValuesOnReset) {
+      // Mounted again, since a field can hold text that it has yet to set as its value.
+      setResetCount(resetCount + 1);
     }
   };
 
@@ -241,6 +250,7 @@ const Form: FormComponent = <
                     <FieldsComponent
                       errors={errors}
                       fields={item.fields as FormFields<TData>}
+                      key={resetCount}
                       readOnly={readOnly}
                       setErrors={setErrors}
                       setValues={setValues}
@@ -257,6 +267,7 @@ const Form: FormComponent = <
         <FieldsComponent
           errors={errors}
           fields={content}
+          key={resetCount}
           readOnly={readOnly}
           setErrors={setErrors}
           setValues={setValues}
@@ -299,7 +310,7 @@ const Form: FormComponent = <
             disabled={readOnly}
             type="button"
             variant="secondary"
-            onClick={reset}
+            onClick={handleResetClick}
           >
             {t('form.reset')}
           </Button>
