@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.21.5](https://github.com/DouglasNeuroInformatics/libui/compare/v6.21.4...v6.21.5) (2026-12-28)
+
+### Bug Fixes
+
+* **Form:** do not submit the value of a field that the submitted date hides ([062fd1a](https://github.com/DouglasNeuroInformatics/libui/commit/062fd1a61103ced37590fa702640940d03d62a03))
+
 ## [6.21.4](https://github.com/DouglasNeuroInformatics/libui/compare/v6.21.3...v6.21.4) (2026-12-28)
 
 ### Bug Fixes
