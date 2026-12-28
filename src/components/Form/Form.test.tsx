@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
@@ -480,6 +480,17 @@ describe('Form', () => {
         const input = renderForm();
         await userEvent.clear(input);
         await userEvent.type(input, '2009-01-20{Enter}');
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+        expect(onSubmit).toHaveBeenCalledWith({ birth: new Date('2009-01-20'), job: undefined });
+      });
+
+      // An open date picker happens to make React render more before the form reads its values.
+      it('should not submit its value either when the date is typed without opening the date picker', async () => {
+        const input = renderForm();
+        act(() => input.focus());
+        await userEvent.clear(input);
+        await userEvent.keyboard('2009-01-20{Enter}');
+        expect(screen.queryByTestId('datepicker')).not.toBeInTheDocument();
         await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
         expect(onSubmit).toHaveBeenCalledWith({ birth: new Date('2009-01-20'), job: undefined });
       });

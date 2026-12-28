@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import * as React from 'react';
 
@@ -36,7 +36,9 @@ export const DynamicField = <TData extends FormDataType>({
     return field.render.call(undefined, dependentValues as PartialFormDataType<TData>);
   }, [dependentValues, field.render]);
 
-  useEffect(() => {
+  // A layout effect, since a date set by the submission of the form can hide this field, and its value must
+  // be gone before the form reads its values.
+  useLayoutEffect(() => {
     if (!staticField) {
       setValues((prevValues) => ({ ...prevValues, [name]: undefined }));
     }
