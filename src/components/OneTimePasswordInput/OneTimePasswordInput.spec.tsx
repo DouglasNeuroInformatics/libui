@@ -18,4 +18,13 @@ describe('OneTimePasswordInput', () => {
     render(<TestOneTimePasswordInput />);
     expect(screen.getByTestId(TEST_ID)).toBeInTheDocument();
   });
+
+  it('should render each digit input with a numeric input mode', () => {
+    render(<TestOneTimePasswordInput />);
+    const inputs = screen.getAllByRole('textbox');
+    expect(inputs).toHaveLength(6);
+    for (const input of inputs) {
+      expect(input).toHaveAttribute('inputmode', 'numeric');
+    }
+  });
 });
